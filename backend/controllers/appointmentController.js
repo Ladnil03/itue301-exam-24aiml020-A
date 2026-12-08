@@ -1,5 +1,6 @@
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const appointmentEvents = require('../events/appointmentEvents');
 const { STATUS_ORDER } = require('../utils/constants');
 const { calculateFee } = require('../utils/fee');
@@ -106,6 +107,32 @@ const getMyAppointments = async (req, res, next) => {
   }
 };
 
+const getDoctorAppointments = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id);
+    const doctor = user ? await Doctor.findOne({ name: user.name }) : null;
+
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'Doctor profile not found for this account',
+      });
+    }
+
+    const appointments = await Appointment.find({ doctorId: doctor._id })
+      .sort({ date: -1 })
+      .populate('patientId', 'name email phone');
+
+    return res.status(200).json({
+      success: true,
+      message: 'Doctor appointments fetched successfully',
+      data: { appointments },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const cancelAppointment = async (req, res, next) => {
   try {
     const appointment = await Appointment.findById(req.params.id);
@@ -179,6 +206,7 @@ const updateAppointmentStatus = async (req, res, next) => {
 module.exports = {
   bookAppointment,
   getMyAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 };

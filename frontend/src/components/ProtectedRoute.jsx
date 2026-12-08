@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 
 /**
  * Guards private routes: redirects unauthenticated users to LoginPage ('/'),
- * and redirects users lacking the requiredRole to '/my-appointments'.
+ * and redirects users lacking the requiredRole to their role's home route.
  */
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { token, role } = useAuth();
@@ -13,7 +13,12 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   }
 
   if (requiredRole && role !== requiredRole) {
-    return <Navigate to="/my-appointments" replace />;
+    return (
+      <Navigate
+        to={role === 'doctor' ? '/doctor' : '/my-appointments'}
+        replace
+      />
+    );
   }
 
   return children;
