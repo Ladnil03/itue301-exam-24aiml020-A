@@ -26,3 +26,13 @@ export const STATUS_COLOR_MAP = {
   completed: '#16A34A',
   cancelled: '#6B7280',
 };
+
+export const VISIT_TYPES = ['in-person', 'video'];
+
+// Shared fee rule matching backend utils/fee.js.
+export const calculateFee = (consultationFee, visitType) => {
+  if (!consultationFee) return 0;
+  return visitType === 'video'
+    ? Math.round(0.8 * consultationFee)
+    : consultationFee;
+};

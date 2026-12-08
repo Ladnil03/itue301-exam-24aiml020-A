@@ -315,6 +315,60 @@ a:hover {
   padding-top: 4px;
 }
 
+.appointments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.filter-toolbar .form-group {
+  flex: 1 1 180px;
+  margin-bottom: 0;
+}
+
+.fee-box {
+  background-color: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  color: var(--color-heading);
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.alert-success,
+.alert-error {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.alert-success {
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
+  background-color: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
+}
+
+.alert-error {
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+  background-color: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+}
+
+.loading-text {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 @media (max-width: 480px) {
   .card {
     padding: 18px;

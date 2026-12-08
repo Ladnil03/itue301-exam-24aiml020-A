@@ -18,7 +18,7 @@ const App = () => {
         <Suspense
           fallback={
             <div className="page-container">
-              <p>Loading...</p>
+              <p className="loading-text">Loading doctor tools…</p>
             </div>
           }
         >
