@@ -1,7 +1,14 @@
 const express = require('express');
 const cors = require('cors');
+const requestLogger = require('./middleware/requestLogger');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
+
+// Log every request first so even early-rejected requests are recorded.
+app.use(requestLogger);
 
 // Enable CORS so the Vite React frontend can communicate with this API.
 app.use(cors());
@@ -17,6 +24,10 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Feature routes (auth, doctors, appointments) and error middleware will be mounted in later phases.
+app.use('/api/v1/auth', authRoutes);
+
+// Catch unmatched routes and handle all forwarded errors last.
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
