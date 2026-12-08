@@ -1,5 +1,6 @@
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const appointmentEvents = require('../events/appointmentEvents');
 const { STATUS_ORDER } = require('../utils/constants');
 const { calculateFee } = require('../utils/fee');
 
@@ -67,11 +68,23 @@ const bookAppointment = async (req, res, next) => {
       status: 'booked',
     });
 
-    return res.status(201).json({
+    res.status(201).json({
       success: true,
       message: 'Appointment booked successfully',
       data: { appointment },
     });
+
+    // Emit after queuing the 201 response so the client never waits on the reminder listener.
+    setImmediate(() => {
+      appointmentEvents.emit('appointment-booked', {
+        appointmentNo: appointment.appointmentNo,
+        doctorName: doctor.name,
+        date: normalizedDate.toISOString().split('T')[0],
+        timeSlot: appointment.timeSlot,
+      });
+    });
+
+    return undefined;
   } catch (error) {
     return next(error);
   }

@@ -1,4 +1,6 @@
 require('dotenv').config();
+// Register event listeners once at startup before handling requests.
+require('./listeners/reminderListener');
 const app = require('./app');
 const connectDB = require('./config/db');
 

@@ -1,8 +1,24 @@
 const Doctor = require('../models/Doctor');
+const cache = require('../utils/cache');
+
+const DOCTORS_CACHE_KEY = 'doctors:all';
 
 const getDoctors = async (req, res, next) => {
   try {
+    const cachedDoctors = cache.get(DOCTORS_CACHE_KEY);
+    if (cachedDoctors) {
+      res.set('X-Cache', 'HIT');
+      return res.status(200).json({
+        success: true,
+        message: 'Doctors fetched successfully',
+        data: { doctors: cachedDoctors },
+      });
+    }
+
     const doctors = await Doctor.find().sort({ name: 1 });
+    cache.set(DOCTORS_CACHE_KEY, doctors);
+    res.set('X-Cache', 'MISS');
+
     return res.status(200).json({
       success: true,
       message: 'Doctors fetched successfully',
@@ -25,6 +41,9 @@ const toggleDoctorAvailability = async (req, res, next) => {
 
     doctor.isAvailable = !doctor.isAvailable;
     await doctor.save();
+
+    // Invalidate cached doctor list so availability changes appear immediately.
+    cache.del(DOCTORS_CACHE_KEY);
 
     return res.status(200).json({
       success: true,
